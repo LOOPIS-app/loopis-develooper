@@ -3,7 +3,7 @@
  * Plugin Name: LOOPIS Develooper
  * Plugin URI:  https://github.com/LOOPIS-app/loopis-develooper
  * Description: Plugin providing tools for developing LOOPIS.app
- * Version:     0.52
+ * Version:     0.53
  * Author:      The Develoopers
  * Author URI:  https://loopis.org
  * License:     GPL-3.0-or-later
