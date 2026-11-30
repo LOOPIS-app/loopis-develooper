@@ -2,7 +2,7 @@
 /**
  * Render the installation-wide log pages.
  *
- * Only super administrators with manage_options can view these logs, which
+ * Users with manage_options can view these logs, which
  * may contain entries from any site in the network.
  */
 
@@ -18,9 +18,9 @@ function loopis_develooper_render_error_log() {
     loopis_develooper_render_log('error', 'error_log');
 }
 
-/** Display the installation-wide log only to authorized super administrators. */
+/** Display the installation-wide log only to authorized administrators. */
 function loopis_develooper_render_log($type, $title) {
-    if (!is_super_admin() || !current_user_can('manage_options')) {
+    if (!current_user_can('manage_options')) {
         wp_die('You are not allowed to view this log.');
     }
     $path = loopis_develooper_log_path($type);

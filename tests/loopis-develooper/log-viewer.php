@@ -72,16 +72,20 @@ try {
     $result = loopis_develooper_read_log($file);
     log_test_assert($result['truncated'], 'A log exceeding the read limit must report truncation.');
 
-    foreach (array(array(false, true), array(true, false), array(false, false)) as $permissions) {
+    foreach (array(array(true, false), array(false, false)) as $permissions) {
         list($GLOBALS['test_super_admin'], $GLOBALS['test_manage_options']) = $permissions;
         $GLOBALS['test_widgets'] = array();
         loopis_develooper_register_debug_dashboard_widget();
         log_test_assert($GLOBALS['test_widgets'] === array(), 'Unauthorized users must not receive the widget.');
-        try {
-            loopis_develooper_render_debug_log();
-            throw new RuntimeException('Unauthorized log access was not denied.');
-        } catch (RuntimeException $error) {
-            log_test_assert($error->getMessage() === 'You are not allowed to view this log.', 'Unexpected authorization error.');
+        if (!$GLOBALS['test_manage_options']) {
+            foreach (array('loopis_develooper_render_debug_log', 'loopis_develooper_render_error_log') as $render_log) {
+                try {
+                    $render_log();
+                    throw new RuntimeException('Unauthorized log access was not denied.');
+                } catch (RuntimeException $error) {
+                    log_test_assert($error->getMessage() === 'You are not allowed to view this log.', 'Unexpected authorization error.');
+                }
+            }
         }
         try {
             loopis_develooper_render_debug_dashboard_widget();
@@ -95,6 +99,21 @@ try {
     $debug_file = WP_CONTENT_DIR . '/debug.log';
     $error_file = ABSPATH . 'error_log';
     file_put_contents($debug_file, "[12-Nov-2026 10:00:00 UTC] debug-only\n");
+    $GLOBALS['test_super_admin'] = false;
+    $GLOBALS['test_widgets'] = array();
+    loopis_develooper_register_debug_dashboard_widget();
+    log_test_assert(count($GLOBALS['test_widgets']) === 1, 'Site administrators must receive the debug widget.');
+    ob_start();
+    loopis_develooper_render_debug_dashboard_widget();
+    $widget = ob_get_clean();
+    log_test_assert(strpos($widget, 'debug-only') !== false, 'Site administrators must be able to view the debug widget.');
+    foreach (array('loopis_develooper_render_debug_log', 'loopis_develooper_render_error_log') as $render_log) {
+        ob_start();
+        $render_log();
+        $page = ob_get_clean();
+        log_test_assert(strpos($page, 'Latest 100 entries for this WordPress installation.') !== false, 'Site administrators must be able to view log pages.');
+    }
+    $GLOBALS['test_super_admin'] = true;
     $previous = ini_get('error_log');
     ini_set('error_log', $debug_file);
     try {

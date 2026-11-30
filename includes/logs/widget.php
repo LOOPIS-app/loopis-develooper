@@ -1,6 +1,6 @@
 <?php
 /**
- * Register and render the debug log dashboard widget for authorized super administrators.
+ * Register and render the debug log dashboard widget for authorized administrators.
  */
 
 if (!defined('ABSPATH')) {
@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
 
 /** Add the debug log widget to the current site's dashboard. */
 function loopis_develooper_register_debug_dashboard_widget() {
-    if (!is_super_admin() || !current_user_can('manage_options')) {
+    if (!current_user_can('manage_options')) {
         return;
     }
 
@@ -18,7 +18,7 @@ function loopis_develooper_register_debug_dashboard_widget() {
 
 /** Display the latest ten debug entries and link to the full log viewer. */
 function loopis_develooper_render_debug_dashboard_widget() {
-    if (!is_super_admin() || !current_user_can('manage_options')) {
+    if (!current_user_can('manage_options')) {
         wp_die('You are not allowed to view this log.');
     }
 

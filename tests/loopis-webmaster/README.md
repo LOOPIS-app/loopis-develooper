@@ -32,6 +32,8 @@ for mode in render db-error stack revive partial invalid same-site denied; do
     php tests/loopis-webmaster/move-user.php "$mode"
 done
 php tests/loopis-webmaster/table-menu.php
+php tests/loopis-webmaster/qr-download.php
+node tests/loopis-webmaster/qr-download.js
 for context in frontend unauthorized site-admin admin; do
     php tests/loopis-webmaster/plugin-loading.php "$context"
 done
@@ -59,6 +61,8 @@ The batched scan test covers selected months, month boundaries, queue readiness,
 cross-batch naming collisions, site-wide references, interrupted scans and
 conversion file totals including thumbnails and skipped attachments.
 The scan form test checks the submitted year and month and resume requests for both tools.
+The QR download tests cover selector rendering, UID encoding, database errors,
+SVG and PNG generation, and browser-side failure handling.
 It also checks reporting of unexpected HTML server responses.
 The status tests check completed scans and active processing on both pages.
 The cleanup preview tests cover upload-relative paths, safe URLs and on-demand

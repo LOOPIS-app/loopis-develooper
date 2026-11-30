@@ -4,45 +4,32 @@
  */
 
 define( 'ABSPATH', __DIR__ . '/' );
-$GLOBALS['table_menu_hooks'] = array();
-$GLOBALS['table_menu_args']  = null;
+define( 'ARRAY_A', 'ARRAY_A' );
 
-function add_action( $hook, $callback, $priority = 10 ) {
-	$GLOBALS['table_menu_hooks'][ $hook ] = $callback;
-}
+function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES ); }
+function esc_attr( $value ) { return esc_html( $value ); }
+function wp_die( $message ) { throw new RuntimeException( $message ); }
 
-function wp_parse_args( $args, $defaults ) {
-	return array_merge( $defaults, (array) $args );
-}
+$wpdb = new class {
+	public $base_prefix = 'wp_';
+	public $query;
+	public function get_results( $query, $format ) {
+		$this->query = $query;
+		return array();
+	}
+};
 
-function add_submenu_page( ...$args ) {
-	$GLOBALS['table_menu_args'] = $args;
-}
+require dirname( __DIR__, 3 ) . '/loopis-webmaster/includes/loopis-db-tools/functions.php';
 
-require dirname( __DIR__, 3 ) . '/loopis-webmaster/includes/reusable/table-menu.php';
+ob_start();
+loopis_db_output_table( 'wp_example_records', array( 'record_id' => '%d' ), array( 'label' => '%s' ), 'example-records' );
+$output = ob_get_clean();
 
-$editor = new table_menu(
-	'wp_example_records',
-	array( 'record_id' => '%d' ),
-	array( 'label' => '%s' ),
-	array(
-		'menu_name'   => 'Example records',
-		'parent_slug' => 'example-parent',
-		'hook_prefix' => 'example_records_',
-		'page_name'   => 'example-records',
-	)
-);
-$editor->register_admin_menu();
-
-$submenu = $GLOBALS['table_menu_args'];
-if (
-	$submenu[0] !== 'example-parent'
-	|| $submenu[1] !== 'Example records'
-	|| $submenu[4] !== 'example-records'
-	|| $submenu[5][0] !== $editor
-	|| ! isset( $GLOBALS['table_menu_hooks']['admin_post_example_records_save'] )
+if ( $wpdb->query !== 'SELECT * FROM `wp_example_records` ORDER BY `record_id` ASC'
+	|| ! str_contains( $output, 'All records of <code>example_records</code>' )
+	|| ! str_contains( $output, 'No records found.' )
 ) {
-	throw new RuntimeException( 'The table editor did not use its configured menu and save hook.' );
+	throw new RuntimeException( 'The reusable table output did not use the configured table and key.' );
 }
 
-echo "Reusable table menu test passed.\n";
+echo "Reusable database tools test passed.\n";

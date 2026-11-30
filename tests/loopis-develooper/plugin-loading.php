@@ -50,22 +50,27 @@ try {
         if (function_exists($function) !== $authorized) {
             throw new RuntimeException('Unexpected loading of ' . $function);
         }
-        foreach (array('loopis_develooper_log_path', 'loopis_develooper_read_log', 'loopis_develooper_render_debug_log', 'loopis_develooper_render_error_log', 'loopis_develooper_register_debug_dashboard_widget', 'loopis_develooper_render_debug_dashboard_widget') as $function) {
-            if (function_exists($function) !== ($context === 'admin')) {
-                throw new RuntimeException('Unexpected log viewer loading: ' . $function);
-            }
-        }
         if (function_exists('develooper_load_files') || function_exists('develooper_include_folder')) {
             throw new RuntimeException('Automatic folder loading must not be used.');
+        }
+    }
+    foreach (array('loopis_develooper_log_path', 'loopis_develooper_read_log', 'loopis_develooper_render_debug_log', 'loopis_develooper_render_error_log') as $function) {
+        if (function_exists($function) !== $authorized) {
+            throw new RuntimeException('Unexpected log viewer loading: ' . $function);
+        }
+    }
+    foreach (array('loopis_develooper_register_debug_dashboard_widget', 'loopis_develooper_render_debug_dashboard_widget') as $function) {
+        if (function_exists($function) !== $authorized) {
+            throw new RuntimeException('Unexpected log widget loading: ' . $function);
         }
     }
     if (isset($GLOBALS['test_hooks']['admin_menu']) !== $authorized || isset($GLOBALS['test_hooks']['admin_enqueue_scripts'])) {
         throw new RuntimeException('Unexpected admin menu or asset hook registration.');
     }
-    if (isset($GLOBALS['test_hooks']['wp_dashboard_setup']) !== ($context === 'admin')) {
+    if (isset($GLOBALS['test_hooks']['wp_dashboard_setup']) !== $authorized) {
         throw new RuntimeException('Unexpected debug dashboard widget hook registration.');
     }
-    if ($context === 'admin') {
+    if ($authorized) {
         foreach ($GLOBALS['test_hooks']['wp_dashboard_setup'] as $callback) {
             call_user_func($callback);
         }
@@ -95,14 +100,9 @@ try {
             call_user_func($callback);
         }
         $slugs = array_column($GLOBALS['test_submenus'], 4);
-        $expected_slugs = array('develooper_samples', 'develooper_roles');
-        $expected_callbacks = array('develooper_samples_page', 'develooper_roles_page');
-        $expected_titles = array('Samples', 'Roles');
-        if ($context === 'admin') {
-            $expected_slugs = array_merge($expected_slugs, array('loopis-debug-log', 'loopis-error-log'));
-            $expected_callbacks = array_merge($expected_callbacks, array('loopis_develooper_render_debug_log', 'loopis_develooper_render_error_log'));
-            $expected_titles = array_merge($expected_titles, array('debug.log', 'error_log'));
-        }
+        $expected_slugs = array('loopis-debug-log', 'loopis-error-log', 'develooper_roles', 'develooper_samples');
+        $expected_callbacks = array('loopis_develooper_render_debug_log', 'loopis_develooper_render_error_log', 'develooper_roles_page', 'develooper_samples_page');
+        $expected_titles = array('debug.log', 'error_log', 'Roles', 'Samples');
         if ($slugs !== $expected_slugs
             || array_column($GLOBALS['test_submenus'], 5) !== $expected_callbacks
             || array_column($GLOBALS['test_submenus'], 1) !== $expected_titles

@@ -32,12 +32,10 @@ function loopis_develooper_init()
     require_once __DIR__ . '/includes/samples/page.php';
     require_once __DIR__ . '/includes/roles/functions.php';
     require_once __DIR__ . '/includes/roles/page.php';
-    if (is_super_admin()) {
-        require_once __DIR__ . '/includes/logs/functions.php';
-        require_once __DIR__ . '/includes/logs/page.php';
-        require_once __DIR__ . '/includes/logs/widget.php';
-        add_action('wp_dashboard_setup', 'loopis_develooper_register_debug_dashboard_widget');
-    }
+    require_once __DIR__ . '/includes/logs/functions.php';
+    require_once __DIR__ . '/includes/logs/page.php';
+    require_once __DIR__ . '/includes/logs/widget.php';
+    add_action('wp_dashboard_setup', 'loopis_develooper_register_debug_dashboard_widget');
     add_action('admin_menu', 'develooper_admin_menu');
 }
 add_action('init', 'loopis_develooper_init');
@@ -53,11 +51,9 @@ function develooper_admin_menu()
         '',
         plugins_url('assets/loopis-icon.png', __FILE__)
     );
-    add_submenu_page('loopis_dev_main', 'Samples', 'Samples', 'manage_options', 'develooper_samples', 'develooper_samples_page');
+    add_submenu_page('loopis_dev_main', 'debug.log', 'debug.log', 'manage_options', 'loopis-debug-log', 'loopis_develooper_render_debug_log');
+    add_submenu_page('loopis_dev_main', 'error_log', 'error_log', 'manage_options', 'loopis-error-log', 'loopis_develooper_render_error_log');
     add_submenu_page('loopis_dev_main', 'Roles', 'Roles', 'manage_options', 'develooper_roles', 'develooper_roles_page');
-    if (is_super_admin()) {
-        add_submenu_page('loopis_dev_main', 'debug.log', 'debug.log', 'manage_options', 'loopis-debug-log', 'loopis_develooper_render_debug_log');
-        add_submenu_page('loopis_dev_main', 'error_log', 'error_log', 'manage_options', 'loopis-error-log', 'loopis_develooper_render_error_log');
-    }
+    add_submenu_page('loopis_dev_main', 'Samples', 'Samples', 'manage_options', 'develooper_samples', 'develooper_samples_page');
     remove_submenu_page('loopis_dev_main', 'loopis_dev_main');
 }

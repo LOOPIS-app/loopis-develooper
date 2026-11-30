@@ -1,5 +1,9 @@
 # 📋 Changelog for "LOOPIS Develooper"
 
+## 0.53 (2026-11-30)
+- Reordered menu items
+- Added more files in `tests` (Copilot)
+
 ## 0.52 (2026-11-16)
 - Revised overall interface and structure
 - Added page and widget for viewing debug.log
@@ -7,10 +11,7 @@
 - Added regression tests for Admin, Develooper, Webmaster and Theme functionality.
 
 ## 0.51 (2026-04-21)
-- Insert of sample posts and users merged to one set of buttons
-- Insert of sample posts increase to 20 posts
-- Insert of postmeta for sample posts
-- Moved changelog to CHANGELOG.md
+- Insert of sample posts improved
 
 ## 0.5 (2025-12-27)
 - Insert of sample posts and users merged to one page
